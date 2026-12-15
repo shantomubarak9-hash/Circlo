@@ -5,54 +5,109 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Circlo - Connect Together</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;font-family:Arial,sans-serif;
- background:#f0f4ff;color:#172554;
- display:flex;justify-content:center;align-items:center;
- min-height:100vh;padding:20px
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f0f4ff;
+ color:#172554;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ min-height:100vh;
+ padding:20px;
 }
+
 .container{
- width:100%;max-width:410px;background:white;
- padding:28px;border-radius:20px;
- box-shadow:0 8px 35px #1e40af18
+ width:100%;
+ max-width:410px;
+ background:white;
+ padding:28px;
+ border-radius:20px;
+ box-shadow:0 8px 35px #1e40af18;
 }
+
 .logo{text-align:center;margin-bottom:25px}
+
 .logo-icon{
- width:65px;height:65px;border-radius:20px;
- background:#2563eb;color:white;
- display:inline-flex;align-items:center;
- justify-content:center;font-size:32px;font-weight:bold
+ width:65px;
+ height:65px;
+ border-radius:20px;
+ background:#2563eb;
+ color:white;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ font-size:32px;
+ font-weight:bold;
 }
+
 h1{margin:10px 0 5px;color:#1d4ed8}
 p{color:#64748b;font-size:14px}
+
 input{
- width:100%;padding:14px;margin:8px 0;
- border:1px solid #dbe3f0;border-radius:10px;
- font-size:15px;outline:none
+ width:100%;
+ padding:14px;
+ margin:8px 0;
+ border:1px solid #dbe3f0;
+ border-radius:10px;
+ font-size:15px;
+ outline:none;
 }
+
 input:focus{border-color:#2563eb}
+
 button{
- width:100%;padding:14px;margin-top:12px;
- border:0;border-radius:10px;
- background:#2563eb;color:white;
- font-size:16px;font-weight:bold;cursor:pointer
+ width:100%;
+ padding:14px;
+ margin-top:12px;
+ border:0;
+ border-radius:10px;
+ background:#2563eb;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
 }
-button.secondary{background:#eaf1ff;color:#1d4ed8}
-.small{text-align:center;margin-top:18px}
-a{color:#2563eb;cursor:pointer}
+
+button:disabled{opacity:.6}
+
+button.secondary{
+ background:#eaf1ff;
+ color:#1d4ed8;
+}
+
+button.forgot{
+ background:transparent;
+ color:#2563eb;
+ padding:8px;
+ margin-top:5px;
+ font-size:14px;
+}
+
 #status{
- padding:10px;border-radius:8px;
- background:#eff6ff;color:#1d4ed8;
- font-size:13px;margin-top:12px;display:none
+ padding:12px;
+ border-radius:8px;
+ background:#eff6ff;
+ color:#1d4ed8;
+ font-size:13px;
+ margin-top:12px;
+ display:none;
+ overflow-wrap:anywhere;
 }
+
 #home{display:none}
+
 </style>
 </head>
+
 <body>
 
 <div class="container">
+
  <div class="logo">
   <div class="logo-icon">C</div>
   <h1>Circlo</h1>
@@ -60,25 +115,54 @@ a{color:#2563eb;cursor:pointer}
  </div>
 
  <section id="auth">
+
   <h2 id="heading">Create your account</h2>
+
   <input id="name" placeholder="Full Name">
-  <input id="email" type="email" placeholder="Email Address">
-  <input id="password" type="password" placeholder="Password (6+ characters)">
+
+  <input id="email" type="email"
+  placeholder="Email Address" autocomplete="email">
+
+  <input id="password" type="password"
+  placeholder="Password (6+ characters)"
+  autocomplete="current-password">
 
   <button id="mainBtn">Create Account</button>
-  <button class="secondary" id="switchBtn">Already have an account? Login</button>
+
+  <button class="forgot" id="forgotBtn" style="display:none">
+   Forgot Password?
+  </button>
+
+  <button class="secondary" id="resendBtn"
+  style="display:none">
+   Resend Verification Email
+  </button>
+
+  <button class="secondary" id="switchBtn">
+   Already have an account? Login
+  </button>
+
   <div id="status"></div>
+
  </section>
 
  <section id="home">
+
   <h2>Welcome to Circlo!</h2>
+
+  <p id="userName"></p>
   <p id="userEmail"></p>
+
   <p>Your email is verified. Your Circlo account is ready.</p>
+
   <button id="logoutBtn">Logout</button>
+
  </section>
+
 </div>
 
 <script type="module">
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
@@ -86,7 +170,7 @@ import {
  getAuth,
  createUserWithEmailAndPassword,
  signInWithEmailAndPassword,
-   sendEmailVerification,
+ sendEmailVerification,
  sendPasswordResetEmail,
  signOut,
  updateProfile,
@@ -109,34 +193,122 @@ const auth = getAuth(app);
 const $ = id => document.getElementById(id);
 
 let isLogin = false;
+let verificationEmail = "";
 
 function message(text){
  $("status").style.display="block";
  $("status").textContent=text;
 }
 
-$("switchBtn").onclick=()=>{
- isLogin=!isLogin;
- $("heading").textContent=isLogin?"Login to Circlo":"Create your account";
- $("mainBtn").textContent=isLogin?"Login":"Create Account";
- $("switchBtn").textContent=isLogin?
- "New here? Create an account":
- "Already have an account? Login";
- $("name").style.display=isLogin?"none":"block";
+function clearMessage(){
  $("status").style.display="none";
+ $("status").textContent="";
+}
+
+function setMode(login){
+ isLogin=login;
+ clearMessage();
+
+ $("heading").textContent=login
+  ?"Login to Circlo"
+  :"Create your account";
+
+ $("mainBtn").textContent=login
+  ?"Login"
+  :"Create Account";
+
+ $("switchBtn").textContent=login
+  ?"New here? Create an account"
+  :"Already have an account? Login";
+
+ $("name").style.display=login?"none":"block";
+
+ $("forgotBtn").style.display=login?"block":"none";
+
+ $("resendBtn").style.display=
+  (!login && verificationEmail)?"block":"none";
+}
+
+$("switchBtn").onclick=()=>{
+ setMode(!isLogin);
+};
+
+$("forgotBtn").onclick=async()=>{
+
+ const email=$("email").value.trim();
+
+ if(!email){
+  message("Please enter your registered email address first.");
+  $("email").focus();
+  return;
+ }
+
+ try{
+  $("forgotBtn").disabled=true;
+  $("forgotBtn").textContent="Sending...";
+
+  await sendPasswordResetEmail(auth,email);
+
+  message(
+   "Password reset email sent. Please check your Inbox and Spam folder."
+  );
+
+ }catch(error){
+  if(error.code==="auth/invalid-email"){
+   message("Please enter a valid email address.");
+  }else if(error.code==="auth/too-many-requests"){
+   message("Too many attempts. Please try again later.");
+  }else{
+   message("Could not send reset email. Please check your email and try again.");
+  }
+ }finally{
+  $("forgotBtn").disabled=false;
+  $("forgotBtn").textContent="Forgot Password?";
+ }
+};
+
+$("resendBtn").onclick=async()=>{
+
+ if(!verificationEmail){
+  message("Please register your account first.");
+  return;
+ }
+
+ try{
+  const result=await signInWithEmailAndPassword(
+   auth,
+   verificationEmail,
+   $("password").value
+  );
+
+  await sendEmailVerification(result.user);
+  await signOut(auth);
+
+  message("Verification email sent again. Check your inbox.");
+
+ }catch(error){
+  message("Please enter your registration password and try again.");
+ }
 };
 
 $("mainBtn").onclick=async()=>{
+
  const name=$("name").value.trim();
  const email=$("email").value.trim();
  const password=$("password").value;
 
- if(!email||!password){
+ if(!email || !password){
   message("Please enter your email and password.");
   return;
  }
+
  if(password.length<6){
   message("Password must contain at least 6 characters.");
+  return;
+ }
+
+ if(!isLogin && !name){
+  message("Please enter your full name.");
   return;
  }
 
@@ -144,59 +316,119 @@ $("mainBtn").onclick=async()=>{
  $("mainBtn").textContent="Please wait...";
 
  try{
+
   if(isLogin){
-   const result=await signInWithEmailAndPassword(auth,email,password);
+
+   const result=await signInWithEmailAndPassword(
+    auth,email,password
+   );
 
    await result.user.reload();
 
    if(!result.user.emailVerified){
+
+    verificationEmail=email;
+
     await signOut(auth);
-    message("Please verify your email first. Check your inbox.");
+
+    message(
+     "Your email is not verified. Please check your inbox for the verification link."
+    );
+
+    $("resendBtn").style.display="block";
+
    }else{
+
     showHome(result.user);
+
    }
+
   }else{
-   if(!name){
-    message("Please enter your full name.");
-    return;
-   }
 
    const result=await createUserWithEmailAndPassword(
     auth,email,password
    );
 
-   await updateProfile(result.user,{displayName:name});
+   await updateProfile(result.user,{
+    displayName:name
+   });
+
    await sendEmailVerification(result.user);
+
+   verificationEmail=email;
+
    await signOut(auth);
 
-   message("Verification link sent! Check your email inbox, verify your account, then login.");
+   message(
+    "Account created! Verification link sent to your email. Verify it before login."
+   );
+
   }
+
  }catch(error){
-  message(error.message);
+
+  const errors={
+   "auth/email-already-in-use":"This email is already registered. Please login.",
+   "auth/invalid-email":"Please enter a valid email address.",
+   "auth/weak-password":"Please use a stronger password.",
+   "auth/invalid-credential":"Incorrect email or password.",
+   "auth/too-many-requests":"Too many attempts. Please try later."
+  };
+
+  message(errors[error.code] || error.message);
+
  }finally{
+
   $("mainBtn").disabled=false;
-  $("mainBtn").textContent=isLogin?"Login":"Create Account";
+  $("mainBtn").textContent=isLogin
+   ?"Login"
+   :"Create Account";
+
  }
 };
 
 function showHome(user){
+
  $("auth").style.display="none";
  $("home").style.display="block";
- $("userEmail").textContent=user.email;
+
+ $("userName").textContent=
+  "Name: "+(user.displayName || "Circlo User");
+
+ $("userEmail").textContent=
+  "Email: "+user.email;
+
 }
 
 $("logoutBtn").onclick=async()=>{
+
  await signOut(auth);
+
  $("home").style.display="none";
  $("auth").style.display="block";
+
+ setMode(true);
 };
 
 onAuthStateChanged(auth,async user=>{
+
  if(user){
-  await user.reload();
-  if(user.emailVerified)showHome(user);
+
+  try{
+   await user.reload();
+
+   if(user.emailVerified){
+    showHome(user);
+   }
+  }catch(error){
+   console.error(error);
+  }
+
  }
+
 });
+
 </script>
+
 </body>
 </html>
