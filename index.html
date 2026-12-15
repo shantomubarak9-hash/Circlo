@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -734,22 +735,45 @@ async function loadFriends() {
 // LOGOUT
 $("logoutBtn").addEventListener("click",async()=>{
  await signOut(auth);
-});
+})
+ 
+// LOAD APP DATA
+async function loadAppData() {
+ if (!currentUser) return;
 
-// ---------- NAVIGATION ----------
-function showPage(pageId) {
- ["feedPage","friendsPage","profilePage"].forEach(id=>{
-  $(id).classList.toggle("hidden",id!==pageId);
- });
+ const profile = currentProfile || {};
 
- document.querySelectorAll(".tabs button").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.page===pageId);
- });
+ $("profileName").textContent = profile.name || "Circlo User";
+ $("composerName").textContent = profile.name || "Circlo User";
+ $("editName").value = profile.name || "";
+ $("editPhoto").value = profile.photoURL || "";
+ $("myCircloId").textContent = "Circlo ID: " + (profile.circloId || "");
+ $("profileLock").checked = !!profile.profileLocked;
+
+ const letter = (profile.name || "C").charAt(0).toUpperCase();
+ $("profileAvatar").textContent = letter;
+ $("composerAvatar").textContent = letter;
+
+ if (profile.photoURL) {
+  $("profileAvatar").style.backgroundImage =
+   `url("${profile.photoURL}")`;
+  $("profileAvatar").style.backgroundSize = "cover";
+  $("composerAvatar").style.backgroundImage =
+   `url("${profile.photoURL}")`;
+  $("composerAvatar").style.backgroundSize = "cover";
+ }
+
+ await Promise.all([
+  loadRequests(),
+  loadFriends(),
+  loadFeed()
+ ]);
 }
 
-document.querySelectorAll(".tabs button").forEach(btn=>{
- btn.addEventListener("click",()=>{
-  showPage(btn.dataset.page);
+// NAVIGATION
+document.querySelectorAll(".tabs button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  showPage(button.dataset.page);
  });
 });
 
@@ -757,298 +781,426 @@ $("openProfile").addEventListener("click",()=>{
  showPage("profilePage");
 });
 
-// ---------- LOAD APP ----------
-async function loadAppData() {
- if (!currentUser) return;
+function showPage(pageId) {
+ ["feedPage","friendsPage","profilePage"].forEach(id=>{
+  $(id).classList.toggle("hidden",id !== pageId);
+ });
 
- const name = currentProfile?.name || "Circlo User";
- const photo = currentProfile?.photoURL || "";
+ document.querySelectorAll(".tabs button").forEach(button=>{
+  button.classList.toggle(
+   "active",button.dataset.page === pageId
+  );
+ });
 
- $("composerName").textContent = name;
- $("profileName").textContent = name;
- $("editName").value = name;
- $("editPhoto").value = photo;
- $("myCircloId").textContent =
-  "Circlo ID: " + (currentProfile?.circloId || "");
-
- $("profileLock").checked =
-  currentProfile?.profileLocked === true;
-
- $("composerAvatar").textContent = name.charAt(0).toUpperCase();
- $("profileAvatar").textContent = name.charAt(0).toUpperCase();
-
- if (photo) {
-  $("composerAvatar").innerHTML = "";
-  $("profileAvatar").innerHTML = "";
-
-  const img1 = document.createElement("img");
-  img1.src = photo;
-  img1.className = "avatar";
-  img1.alt = "Profile photo";
-
-  const img2 = img1.cloneNode();
-  $("composerAvatar").replaceWith(img1);
-  img1.id = "composerAvatar";
-  $("profileAvatar").replaceWith(img2);
-  img2.id = "profileAvatar";
+ if (pageId === "feedPage") loadFeed();
+ if (pageId === "friendsPage") {
+  loadRequests();
+  loadFriends();
  }
-
- await loadRequests();
- await loadFriends();
- await loadFeed();
 }
 
-// ---------- POST AUDIENCE ----------
+// POST PRIVACY SELECTOR
 $("postAudience").addEventListener("change",()=>{
- const audience = $("postAudience").value;
-
+ const value = $("postAudience").value;
  $("audiencePeople").classList.toggle(
   "hidden",
-  !["friendsExcept","specificFriends"].includes(audience)
+  value !== "friendsExcept" && value !== "specificFriends"
  );
+
+ $("audienceIds").placeholder =
+  value === "friendsExcept"
+  ? "IDs to exclude, separated by commas"
+  : "Only these friends' IDs, separated by commas";
 });
 
-// ---------- CREATE POST ----------
-$("publishPost").addEventListener("click",async()=>{
- if (!currentUser) return;
-
- const text = safeText($("postText").value);
- const imageURL = safeText($("postPhoto").value);
- const audience = $("postAudience").value;
-
- if (!text && !imageURL) {
-  alert("Write something or add an image URL.");
-  return;
- }
-
- let ids = safeText($("audienceIds").value)
+// CONVERT CIRClO IDS TO USER IDS
+async function convertCircloIds(value) {
+ const ids = safeText(value).toUpperCase()
   .split(",")
   .map(x=>x.trim())
   .filter(Boolean);
 
- if (["friendsExcept","specificFriends"].includes(audience)
-     && ids.length === 0) {
-  alert("Enter at least one Circlo User ID.");
+ const output = [];
+
+ for (const id of ids) {
+  const q = query(
+   collection(db,"publicProfiles"),
+   where("circloId","==",id)
+  );
+
+  const result = await getDocs(q);
+
+  if (result.empty) {
+   throw new Error("Circlo ID not found: " + id);
+  }
+
+  const userId = result.docs[0].id;
+
+  if (userId === currentUser.uid) {
+   throw new Error("You cannot select yourself.");
+  }
+
+  output.push(userId);
+ }
+
+ return [...new Set(output)];
+}
+
+// CREATE POST
+$("publishPost").addEventListener("click",createPost);
+
+async function createPost() {
+ const textValue = safeText($("postText").value);
+ const photoURL = safeText($("postPhoto").value);
+ const audience = $("postAudience").value;
+ const idsText = $("audienceIds").value;
+
+ if (!textValue && !photoURL) {
+  alert("Write something or add an image URL.");
   return;
  }
 
- try {
-  $("publishPost").disabled = true;
+ const button = $("publishPost");
+ button.disabled = true;
 
-  await addDoc(collection(db,"posts"),{
+ try {
+  let excludedUserIds = [];
+  let allowedUserIds = [];
+
+  if (audience === "friendsExcept") {
+   excludedUserIds = await convertCircloIds(idsText);
+  }
+
+  if (audience === "specificFriends") {
+   allowedUserIds = await convertCircloIds(idsText);
+
+   if (!allowedUserIds.length) {
+    throw new Error("Select at least one friend.");
+   }
+  }
+
+  const postData = {
    ownerId:currentUser.uid,
-   authorName:currentProfile?.name || "Circlo User",
-   text:text,
-   imageURL:imageURL,
+   text:textValue,
+   photoURL:photoURL,
    audience:audience,
-   excludedUserIds:audience==="friendsExcept" ? ids : [],
-   allowedUserIds:audience==="specificFriends" ? ids : [],
+   excludedUserIds:excludedUserIds,
+   allowedUserIds:allowedUserIds,
    createdAt:serverTimestamp()
-  });
+  };
+
+  await addDoc(collection(db,"posts"),postData);
 
   $("postText").value = "";
   $("postPhoto").value = "";
   $("audienceIds").value = "";
 
-  await loadFeed();
   alert("Post published!");
+  await loadFeed();
 
  } catch(error) {
   alert("Post failed: " + error.message);
  } finally {
-  $("publishPost").disabled = false;
+  button.disabled = false;
  }
-});
+}
 
-// ---------- DISPLAY POSTS ----------
+// CREATE ELEMENT SAFELY
+function makeElement(tag,className,text) {
+ const el = document.createElement(tag);
+ if (className) el.className = className;
+ if (text !== undefined) el.textContent = text;
+ return el;
+}
+
+// GET FRIEND USER IDS
+async function getMyFriendIds() {
+ const ids = new Set();
+
+ for (const field of ["userA","userB"]) {
+  const q = query(
+   collection(db,"friendships"),
+   where(field,"==",currentUser.uid)
+  );
+
+  const result = await getDocs(q);
+
+  result.forEach(item=>{
+   const data = item.data();
+   ids.add(
+    data.userA === currentUser.uid
+     ? data.userB : data.userA
+   );
+  });
+ }
+
+ return [...ids];
+}
+
+// LOAD FEED
 async function loadFeed() {
+ if (!currentUser) return;
+
  const box = $("posts");
  box.innerHTML = "Loading posts...";
 
  try {
-  const collected = new Map();
+  const allPosts = new Map();
 
   // Public posts
-  const publicPosts = await getDocs(query(
+  const publicQuery = query(
    collection(db,"posts"),
    where("audience","==","public")
-  ));
+  );
 
-  publicPosts.forEach(s=>{
-   collected.set(s.id,{id:s.id,...s.data()});
+  const publicDocs = await getDocs(publicQuery);
+
+  publicDocs.forEach(item=>{
+   allPosts.set(item.id,{id:item.id,...item.data()});
   });
 
   // My own posts
-  const myPosts = await getDocs(query(
+  const ownQuery = query(
    collection(db,"posts"),
    where("ownerId","==",currentUser.uid)
-  ));
+  );
 
-  myPosts.forEach(s=>{
-   collected.set(s.id,{id:s.id,...s.data()});
+  const ownDocs = await getDocs(ownQuery);
+
+  ownDocs.forEach(item=>{
+   allPosts.set(item.id,{id:item.id,...item.data()});
   });
 
-  // Posts from accepted friends
-  for (const field of ["userA","userB"]) {
-   const friends = await getDocs(query(
-    collection(db,"friendships"),
-    where(field,"==",currentUser.uid)
-   ));
+  // Friends-only posts
+  const friendIds = await getMyFriendIds();
 
-   for (const f of friends.docs) {
-    const d = f.data();
-    const friendId =
-     d.userA===currentUser.uid ? d.userB : d.userA;
+  for (const friendId of friendIds) {
+   const friendQuery = query(
+    collection(db,"posts"),
+    where("ownerId","==",friendId),
+    where("audience","==","friends")
+   );
 
-    const friendPosts = await getDocs(query(
-     collection(db,"posts"),
-     where("ownerId","==",friendId),
-     where("audience","==","friends")
-    ));
+   const friendDocs = await getDocs(friendQuery);
 
-    friendPosts.forEach(s=>{
-     collected.set(s.id,{id:s.id,...s.data()});
-    });
-   }
+   friendDocs.forEach(item=>{
+    allPosts.set(item.id,{id:item.id,...item.data()});
+   });
   }
 
-  const posts = [...collected.values()].sort((a,b)=>{
-   const ta = a.createdAt?.seconds || 0;
-   const tb = b.createdAt?.seconds || 0;
-   return tb-ta;
-  });
+  const posts = [...allPosts.values()]
+   .filter(post=>{
+    if (post.ownerId === currentUser.uid) return true;
+
+    if (post.audience === "public") return true;
+
+    if (
+     post.audience === "friends"
+     && friendIds.includes(post.ownerId)
+    ) return true;
+
+    if (
+     post.audience === "friendsExcept"
+     && friendIds.includes(post.ownerId)
+     && !(post.excludedUserIds || []).includes(currentUser.uid)
+    ) return true;
+
+    if (
+     post.audience === "specificFriends"
+     && (post.allowedUserIds || []).includes(currentUser.uid)
+    ) return true;
+
+    return false;
+   })
+   .sort((a,b)=>{
+    const ta = a.createdAt?.toMillis?.() || 0;
+    const tb = b.createdAt?.toMillis?.() || 0;
+    return tb-ta;
+   });
 
   box.innerHTML = "";
 
   if (!posts.length) {
-   box.textContent = "No posts yet. Create your first post!";
+   box.textContent = "No posts yet. Be the first to share!";
    return;
   }
 
-  for (const post of posts) {
-   const card = document.createElement("article");
-   card.className = "card";
-
-   const heading = document.createElement("strong");
-   heading.textContent = post.authorName || "Circlo User";
-
-   const privacy = document.createElement("div");
-   privacy.className = "muted";
-   privacy.textContent = {
-    public:"🌍 Public",
-    friends:"👥 Friends",
-    friendsExcept:"Friends except...",
-    specificFriends:"Specific Friends",
-    onlyMe:"🔒 Only Me"
-   }[post.audience] || "Post";
-
-   const content = document.createElement("p");
-   content.className = "post-text";
-   content.textContent = post.text || "";
-
-   card.append(heading,privacy,content);
-
-   if (post.imageURL) {
-    const image = document.createElement("img");
-    image.className = "post-image";
-    image.src = post.imageURL;
-    image.alt = "Post image";
-    card.append(image);
-   }
-
-   const actions = document.createElement("div");
-   actions.className = "post-actions";
-
-   const like = document.createElement("button");
-   like.className = "btn secondary";
-   like.textContent = "👍 Like";
-   like.addEventListener("click",()=>toggleLike(post.id));
-
-   const comment = document.createElement("button");
-   comment.className = "btn secondary";
-   comment.textContent = "💬 Comment";
-   comment.addEventListener("click",()=>addComment(post.id));
-
-   actions.append(like,comment);
-   card.append(actions);
-
-   const commentList = document.createElement("div");
-   commentList.className = "muted";
-   commentList.textContent = "Comments";
-
-   const comments = await getDocs(query(
-    collection(db,"posts",post.id,"comments")
-   ));
-
-   comments.forEach(c=>{
-    const line = document.createElement("p");
-    line.textContent =
-     (c.data().authorName || "User") + ": " +
-     (c.data().text || "");
-    commentList.append(line);
-   });
-
-   card.append(commentList);
-   box.append(card);
-  }
-
-  $("feedStatus").textContent = posts.length + " posts";
+  posts.forEach(post=>renderPost(post,box));
 
  } catch(error) {
-  box.textContent = "Feed error: " + error.message;
+  box.textContent = "Could not load feed: " + error.message;
  }
 }
 
-// ---------- LIKE ----------
-async function toggleLike(postId) {
- try {
+// RENDER POST
+async function renderPost(post,container) {
+ const card = makeElement("article","card");
+
+ const profileSnap = await getDoc(
+  doc(db,"publicProfiles",post.ownerId)
+ );
+
+ const profile = profileSnap.exists()
+  ? profileSnap.data() : {};
+
+ const top = makeElement("div","row");
+ const avatar = makeElement(
+  "div","avatar",
+  (profile.name || "C").charAt(0).toUpperCase()
+ );
+ const info = makeElement("div","");
+ const name = makeElement("strong","",profile.name || "Circlo User");
+
+ const audienceNames = {
+  public:"🌍 Public",
+  friends:"👥 Friends",
+  friendsExcept:"Friends except",
+  specificFriends:"Specific Friends",
+  onlyMe:"🔒 Only Me"
+ };
+
+ const audience = makeElement(
+  "div","muted",audienceNames[post.audience] || "Post"
+ );
+
+ info.append(name,audience);
+ top.append(avatar,info);
+ card.append(top);
+
+ if (post.text) {
+  card.append(makeElement("p","post-text",post.text));
+ }
+
+ if (post.photoURL) {
+  const image = document.createElement("img");
+  image.className = "post-image";
+  image.src = post.photoURL;
+  image.alt = "Post image";
+  image.onerror = ()=>image.remove();
+  card.append(image);
+ }
+
+ const actions = makeElement("div","post-actions");
+
+ const likeButton = makeElement("button","btn secondary","👍 Like");
+ const commentButton = makeElement("button","btn secondary","💬 Comment");
+
+ actions.append(likeButton,commentButton);
+ card.append(actions);
+
+ const commentsBox = makeElement("div","");
+
+ const commentInput = document.createElement("input");
+ commentInput.placeholder = "Write a comment...";
+
+ const sendComment = makeElement(
+  "button","btn small","Send"
+ );
+
+ const commentList = makeElement("div","");
+
+ commentsBox.append(
+  commentInput,sendComment,commentList
+ );
+
+ card.append(commentsBox);
+
+ likeButton.addEventListener("click",async()=>{
   const likeRef = doc(
-   db,"posts",postId,"likes",currentUser.uid
+   db,"posts",post.id,"likes",currentUser.uid
   );
 
-  const existing = await getDoc(likeRef);
+  try {
+   const likeSnap = await getDoc(likeRef);
 
-  if (existing.exists()) {
-   await deleteDoc(likeRef);
-  } else {
-   await setDoc(likeRef,{
-    userId:currentUser.uid,
-    createdAt:serverTimestamp()
-   });
+   if (likeSnap.exists()) {
+    await deleteDoc(likeRef);
+    likeButton.textContent = "👍 Like";
+   } else {
+    await setDoc(likeRef,{
+     uid:currentUser.uid,
+     createdAt:serverTimestamp()
+    });
+    likeButton.textContent = "❤️ Liked";
+   }
+  } catch(error) {
+   alert(error.message);
   }
+ });
 
-  alert(existing.exists() ? "Like removed." : "You liked this post.");
+ sendComment.addEventListener("click",async()=>{
+  const text = safeText(commentInput.value);
+  if (!text) return;
 
- } catch(error) {
-  alert("Like error: " + error.message);
- }
+  try {
+   await addDoc(
+    collection(db,"posts",post.id,"comments"),
+    {
+     authorId:currentUser.uid,
+     text:text,
+     createdAt:serverTimestamp()
+    }
+   );
+
+   commentInput.value = "";
+   await loadComments(post.id,commentList);
+
+  } catch(error) {
+   alert(error.message);
+  }
+ });
+
+ commentButton.addEventListener("click",()=>{
+  commentsBox.classList.toggle("hidden");
+  loadComments(post.id,commentList);
+ });
+
+ container.append(card);
 }
 
-// ---------- COMMENT ----------
-async function addComment(postId) {
- const text = safeText(prompt("Write your comment:"));
- if (!text) return;
+// LOAD COMMENTS
+async function loadComments(postId,container) {
+ container.innerHTML = "Loading comments...";
 
  try {
-  await addDoc(
-   collection(db,"posts",postId,"comments"),
-   {
-    authorId:currentUser.uid,
-    authorName:currentProfile?.name || "Circlo User",
-    text:text,
-    createdAt:serverTimestamp()
-   }
+  const q = query(
+   collection(db,"posts",postId,"comments")
   );
 
-  await loadFeed();
+  const result = await getDocs(q);
+  container.innerHTML = "";
+
+  if (result.empty) {
+   container.textContent = "No comments yet.";
+   return;
+  }
+
+  for (const item of result.docs) {
+   const data = item.data();
+   const profile = await getDoc(
+    doc(db,"publicProfiles",data.authorId)
+   );
+
+   const name = profile.exists()
+    ? profile.data().name : "User";
+
+   const line = makeElement(
+    "p","muted",name + ": " + (data.text || "")
+   );
+
+   container.append(line);
+  }
 
  } catch(error) {
-  alert("Comment error: " + error.message);
+  container.textContent = error.message;
  }
 }
+
+// STARTUP
+updateAuthScreen();
 
 </script>
 </body>
 </html>
 
-
+ 
