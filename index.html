@@ -597,18 +597,39 @@ $("fab").onclick=()=>{
 $("hcam").onclick=soon;
 function readAll(){const r={};recv.forEach(m=>{r[m.from]=Math.max(r[m.from]||0,m.ts)});SV("kr_"+me.uid,r);toast("All chats marked as read");drawList()}
 $("hm").onclick=()=>menu([
- ["Find friend by ID",findById],["New group",soon],["Broadcast lists",soon],["Linked devices",soon],["Starred",soon],
- ["Read all",readAll],["Events",soon],["Settings",openSettings]]);
+
+["Find friend by ID",findById],["New group",soon],["Broadcast lists",soon],["Linked devices",soon],["Starred",soon],
+["Read all",readAll],["Events",soon],["Settings",openSettings]]);
 /* ---------- END CHAT LIST ---------- */
 
 /* ---------- SETTINGS ---------- */
 function openSettings(){show("set");buildSettings()}
-function editName(){const m=myProfile();const n=prompt("Your name",m.name||"");
- if(n&&n.trim())updateDoc(doc(db,"users",me.uid),{name:n.trim().slice(0,24)}).then(()=>toast("Name updated")).catch(err)}
-function buildSettings(){const S=$("sl");S.innerHTML="";const m=myProfile();
- const pr=el("button","sr2");const a=av(m.name||"?",m.photo);a.style.width=a.style.height="64px";a.style.fontSize="26px";
- const tx=el("div","mid2");tx.appendChild(el("b",0,m.name||"You"));tx.appendChild(el("span",0,m.handle?"@"+m.handle:"Tap to change photo"));
- pr.append(a,tx);pr.onclick=()=>fi.click();S.appendChild(pr);
+
+function editName(){
+ const m=myProfile();
+ const n=prompt("Your name",m.name||"");
+ if(n&&n.trim()){
+  updateDoc(doc(db,"users",me.uid),{name:n.trim().slice(0,24)})
+   .then(()=>toast("Name updated"))
+   .catch(err);
+ }
+}
+
+function buildSettings(){
+ const S=$("sl");
+ S.innerHTML="";
+ const m=myProfile();
+ const pr=el("button","sr2");
+ const a=av(m.name||"?",m.photo);
+ a.style.width=a.style.height="64px";
+ a.style.fontSize="26px";
+ const tx=el("div","mid2");
+ tx.appendChild(el("b",0,m.name||"You"));
+ tx.appendChild(el("span",0,m.handle?"@"+m.handle:"Tap to change photo"));
+ pr.append(a,tx);
+ pr.onclick=()=>fi.click();
+ S.appendChild(pr);
+
  const R=[
   ["✏️","Name","Edit your display name",editName],
   ["🆔","ID",m.handle?"@"+m.handle+" · বন্ধুকে এই ID দিন":"আপনার ID সেট করুন",setHandle],
@@ -621,59 +642,135 @@ function buildSettings(){const S=$("sl");S.innerHTML="";const m=myProfile();
   ["🎨","Appearance","Chat theme, app theme",themeMenu],
   ["📢","Broadcasts","Manage lists and send broadcasts",soon],
   ["📅","Events","View and manage events",soon],
-  ["🔔","Notifications","Message tones: "+(soundOn()?"On":"Off"),()=>{localStorage.setItem("ksnd",soundOn()?"0":"1");toast("Message tones "+(soundOn()?"On":"Off"));buildSettings()}],
-  ["🚪","Log out","Sign out of Kotha",()=>signOut(auth)]];
- R.forEach(r=>{const b=el("button","sr2");b.appendChild(el("span","si",r[0]));
-  const t=el("div","mid2");t.appendChild(el("b",0,r[1]));t.appendChild(el("span",0,r[2]));b.appendChild(t);b.onclick=r[3];S.appendChild(b)})}
+  ["🔔","Notifications","Message tones: "+(soundOn()?"On":"Off"),()=>{
+   localStorage.setItem("ksnd",soundOn()?"0":"1");
+   toast("Message tones "+(soundOn()?"On":"Off"));
+   buildSettings();
+  }],
+  ["🚪","Log out","Sign out of Kotha",()=>signOut(auth)]
+ ];
+
+ R.forEach(r=>{
+  const b=el("button","sr2");
+  b.appendChild(el("span","si",r[0]));
+  const t=el("div","mid2");
+  t.appendChild(el("b",0,r[1]));
+  t.appendChild(el("span",0,r[2]));
+  b.appendChild(t);
+  b.onclick=r[3];
+  S.appendChild(b);
+ });
+}
+
 $("sback").onclick=()=>{show("home");drawList()};
 /* ---------- END SETTINGS ---------- */
 
 /* ---------- VOICE PLAYER ---------- */
-const VA=new Audio();VA.preload="auto";let vaKey=null,vaDur=0;
-function refreshVoice(){document.querySelectorAll(".vm").forEach(n=>{
- const on=n.dataset.k==vaKey,tot=+n.dataset.d||(on&&isFinite(VA.duration)?VA.duration:0)||0;
- n.querySelector(".vp").textContent=on&&!VA.paused?"⏸":"▶";
- n.querySelector(".vfill").style.width=on&&tot?Math.min(100,VA.currentTime/tot*100)+"%":"0%";
- n.querySelector(".vt").textContent=fmt(on&&!VA.paused?VA.currentTime:(on&&VA.currentTime?VA.currentTime:tot))})}
-function playVoice(m){const k=m.id||String(m.ts);
- if(vaKey==k){if(VA.paused)VA.play().catch(()=>toast("Cannot play this voice message"));else VA.pause();refreshVoice();return}
- VA.pause();VA.src=m.audio;vaKey=k;vaDur=m.dur||0;
+const VA=new Audio();
+VA.preload="auto";
+let vaKey=null,vaDur=0;
+
+function refreshVoice(){
+ document.querySelectorAll(".vm").forEach(n=>{
+  const on=n.dataset.k==vaKey;
+  const tot=+n.dataset.d||(on&&isFinite(VA.duration)?VA.duration:0)||0;
+  n.querySelector(".vp").textContent=on&&!VA.paused?"⏸":"▶";
+  n.querySelector(".vfill").style.width=on&&tot?Math.min(100,VA.currentTime/tot*100)+"%":"0%";
+  n.querySelector(".vt").textContent=fmt(on&&!VA.paused?VA.currentTime:(on&&VA.currentTime?VA.currentTime:tot));
+ });
+}
+
+function playVoice(m){
+ const k=m.id||String(m.ts);
+ if(vaKey==k){
+  if(VA.paused)VA.play().catch(()=>toast("Cannot play this voice message"));
+  else VA.pause();
+  refreshVoice();
+  return;
+ }
+ VA.pause();
+ VA.src=m.audio;
+ vaKey=k;
+ vaDur=m.dur||0;
  try{VA.load()}catch(x){}
- VA.play().catch(()=>{toast("Cannot play this voice message on this browser");vaKey=null;refreshVoice()});refreshVoice()}
-function seekVoice(m,ratio){const k=m.id||String(m.ts);
+ VA.play().catch(()=>{
+  toast("Cannot play this voice message on this browser");
+  vaKey=null;
+  refreshVoice();
+ });
+ refreshVoice();
+}
+
+function seekVoice(m,ratio){
+ const k=m.id||String(m.ts);
  if(vaKey!=k){playVoice(m);return}
  const tot=m.dur||(isFinite(VA.duration)?VA.duration:0);
- if(tot){try{VA.currentTime=Math.max(0,Math.min(tot-0.05,ratio*tot))}catch(x){}}refreshVoice()}
+ if(tot){
+  try{VA.currentTime=Math.max(0,Math.min(tot-0.05,ratio*tot))}catch(x){}
+ }
+ refreshVoice();
+}
+
 VA.onplay=VA.onpause=VA.ontimeupdate=refreshVoice;
-VA.onended=()=>{vaKey=null;try{VA.currentTime=0}catch(x){}refreshVoice()};
-VA.onerror=()=>{if(vaKey){toast("Voice message cannot be played here");vaKey=null;refreshVoice()}};
+VA.onended=()=>{
+ vaKey=null;
+ try{VA.currentTime=0}catch(x){}
+ refreshVoice();
+};
+VA.onerror=()=>{
+ if(vaKey){
+  toast("Voice message cannot be played here");
+  vaKey=null;
+  refreshVoice();
+ }
+};
 /* ---------- END VOICE PLAYER ---------- */
 
 /* ---------- CHAT SCREEN ---------- */
 /* ---------- DELETE / SEEN / CALL HISTORY ---------- */
-function attachLong(node,fn){let t=null;const c=()=>{clearTimeout(t);t=null};
- node.addEventListener("touchstart",()=>{c();t=setTimeout(()=>{t=null;fn()},500)},{passive:true});
+function attachLong(node,fn){
+ let t=null;
+ const c=()=>{clearTimeout(t);t=null};
+ node.addEventListener("touchstart",()=>{
+  c();
+  t=setTimeout(()=>{t=null;fn()},500);
+ },{passive:true});
  ["touchmove","touchend","touchcancel"].forEach(ev=>node.addEventListener(ev,c,{passive:true}));
- node.addEventListener("contextmenu",e=>{e.preventDefault();fn()})}
+ node.addEventListener("contextmenu",e=>{
+  e.preventDefault();
+  fn();
+ });
+}
+
 function msgMenu(m){
  if(m.del){menu([["Delete for me",()=>delMe(m)]]);return}
  const it=[];
  it.push([m.pinned?"Unpin message":"Pin message",()=>togglePin(m)]);
- if(m.text&&!m.image&&!m.audio)it.push(["Copy",()=>{try{navigator.clipboard.writeText(m.text);toast("Copied")}catch(x){}}]);
+ if(m.text&&!m.image&&!m.audio){
+  it.push(["Copy",()=>{
+   try{navigator.clipboard.writeText(m.text);toast("Copied")}catch(x){}
+  }]);
+ }
  it.push(["Delete for me",()=>delMe(m)]);
  if(m.from==me.uid)it.push(["Delete for everyone",()=>delAll(m)]);
- menu(it)}
+ menu(it);
+}
+
 async function togglePin(m){
  try{
   const others=pair(peer.id).filter(x=>x.id!==m.id&&x.pinned);
-  if(m.pinned){await updateDoc(doc(db,"messages",m.id),{pinned:false});toast("Message unpinned")}
-  else{
+  if(m.pinned){
+   await updateDoc(doc(db,"messages",m.id),{pinned:false});
+   toast("Message unpinned");
+  }else{
    for(const old of others)await updateDoc(doc(db,"messages",old.id),{pinned:false});
-   await updateDoc(doc(db,"messages",m.id),{pinned:true});toast("Message pinned")
+   await updateDoc(doc(db,"messages",m.id),{pinned:true});
+   toast("Message pinned");
   }
  }catch(x){err(x)}
 }
- function pinLabel(m){
+
+function pinLabel(m){
  return m.image?"📷 Photo":m.audio?"🎤 Voice message":(m.text||"Message");
 }
 
@@ -682,13 +779,20 @@ function delMe(m){
  const d=dl();
  d[m.id]=1;
  SV("kd_"+me.uid,d);
- if(vAKey===m.id){vA.pause();vAKey=null}
+ if(vaKey===m.id){
+  VA.pause();
+  vaKey=null;
+ }
  drawChat();
  toast("Deleted for you");
 }
+
 function delAll(m){
  if(!confirm("Delete this message for everyone?"))return;
- if(vAKey===m.id){vA.pause();vAKey=null}
+ if(vaKey===m.id){
+  VA.pause();
+  vaKey=null;
+ }
  updateDoc(doc(db,"messages",m.id),{
   del:true,
   text:"",
@@ -698,6 +802,8 @@ function delAll(m){
  .then(()=>toast("Deleted for everyone"))
  .catch(x=>err(x));
 }
+
+
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&peer&&scr=="chat")drawChat()});
 const cdate=t=>{const d=new Date(t);return d.toDateString()==new Date().toDateString()?tm(t):d.getDate()+"/"+(d.getMonth()+1)};
  function drawCalls(L){
