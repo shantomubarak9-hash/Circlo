@@ -673,7 +673,7 @@ async function togglePin(m){
   }
  }catch(x){err(x)}
 }
-function pinLabel(m){return m.image?"📷 Photo":m.audio?"🎤 Voice message":(m.text||"Message")}
+ pinLabel(m){return m.image?"📷 Photo":m.audio?"🎤 Voice message":(m.text||"Message")}
   function delMe(m){
  if(!confirm("Delete this message from this phone?"))return;
  const d=dl();d[m.id]=1;SV("kd_"+me.uid,d);
