@@ -686,13 +686,15 @@ function delMe(m){
  drawChat();
  toast("Deleted for you");
 }
-
 function delAll(m){
- .catch(x=>err(x));
-}
  if(!confirm("Delete this message for everyone?"))return;
  if(vAKey===m.id){vA.pause();vAKey=null}
- updateDoc(doc(db,"messages",m.id),{del:true,text:"",audio:null,image:null})
+ updateDoc(doc(db,"messages",m.id),{
+  del:true,
+  text:"",
+  audio:null,
+  image:null
+ })
  .then(()=>toast("Deleted for everyone"))
  .catch(x=>err(x));
 }
