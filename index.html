@@ -3,219 +3,238 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Circlo - Connect Together</title>
 
 <style>
 *{box-sizing:border-box}
-
 body{
- margin:0;
+ margin:0;background:#f0f4ff;color:#172554;
  font-family:Arial,sans-serif;
- background:#f0f4ff;
- color:#172554;
- display:flex;
- justify-content:center;
- align-items:center;
- min-height:100vh;
- padding:20px;
 }
-
-.container{
- width:100%;
- max-width:410px;
- background:white;
- padding:28px;
- border-radius:20px;
- box-shadow:0 8px 35px #1e40af18;
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#app{max-width:650px;margin:auto;min-height:100vh;background:#fff}
+header{
+ position:sticky;top:0;background:white;z-index:5;
+ padding:14px 16px;border-bottom:1px solid #e5e7eb;
+ display:flex;align-items:center;justify-content:space-between;
 }
-
-.logo{text-align:center;margin-bottom:25px}
-
-.logo-icon{
- width:65px;
- height:65px;
- border-radius:20px;
- background:#2563eb;
- color:white;
- display:inline-flex;
- align-items:center;
- justify-content:center;
- font-size:32px;
- font-weight:bold;
+.brand{font-size:25px;font-weight:bold;color:#2563eb}
+.page{padding:16px;padding-bottom:90px}
+.card{
+ background:#fff;border:1px solid #e5e7eb;
+ border-radius:15px;padding:15px;margin-bottom:14px;
 }
-
-h1{margin:10px 0 5px;color:#1d4ed8}
-h2{font-size:22px}
-p{color:#64748b;font-size:14px;line-height:1.5}
-
-input{
- width:100%;
- padding:14px;
- margin:8px 0;
- border:1px solid #dbe3f0;
- border-radius:10px;
- font-size:15px;
- outline:none;
+input,textarea,select{
+ width:100%;padding:12px;margin:6px 0;
+ border:1px solid #dbe3f0;border-radius:10px;
+ background:#fff;
 }
-
-input:focus{border-color:#2563eb}
-
-button{
- width:100%;
- padding:14px;
- margin-top:12px;
- border:0;
- border-radius:10px;
- background:#2563eb;
- color:white;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
+textarea{resize:vertical;min-height:75px}
+.btn{
+ border:0;border-radius:10px;padding:11px 15px;
+ background:#2563eb;color:white;font-weight:bold;
 }
-
-button:disabled{opacity:.6;cursor:not-allowed}
-
-button.secondary{
- background:#eaf1ff;
- color:#1d4ed8;
+.btn.secondary{background:#eaf1ff;color:#1d4ed8}
+.btn.danger{background:#fee2e2;color:#b91c1c}
+.btn.small{padding:7px 10px;font-size:13px}
+.row{display:flex;align-items:center;gap:9px}
+.between{justify-content:space-between}
+.avatar{
+ width:44px;height:44px;border-radius:50%;
+ background:#dbeafe;object-fit:cover;
+ display:flex;align-items:center;justify-content:center;
+ font-weight:bold;color:#1d4ed8;flex-shrink:0;
 }
-
-button.forgot{
- background:transparent;
- color:#2563eb;
- padding:8px;
- margin-top:5px;
- font-size:14px;
+.tabs{
+ position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+ width:100%;max-width:650px;background:white;
+ border-top:1px solid #ddd;display:flex;
+ justify-content:space-around;padding:10px 2px;
+ z-index:10;
 }
-
+.tabs button{
+ border:0;background:none;color:#64748b;
+ font-size:12px;padding:7px 4px;
+}
+.tabs button.active{color:#2563eb;font-weight:bold}
 #status{
- padding:12px;
- border-radius:8px;
- background:#eff6ff;
- color:#1d4ed8;
- font-size:13px;
- margin-top:12px;
- display:none;
+ background:#eff6ff;color:#1d4ed8;padding:10px;
+ border-radius:9px;margin:10px 0;font-size:13px;
  overflow-wrap:anywhere;
- line-height:1.5;
 }
-
-#home{display:none}
-
-.small-note{
- text-align:center;
- font-size:12px;
- color:#94a3b8;
- margin-top:18px;
+.post-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.post-image{width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin-top:10px}
+.muted{color:#64748b;font-size:13px}
+.post-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.post-actions button{flex:1}
+hr{border:0;border-top:1px solid #eee;margin:13px 0}
+h2{font-size:21px}
+h3{font-size:16px}
+#auth{
+ max-width:420px;margin:45px auto;padding:22px;
 }
+.logo{
+ width:65px;height:65px;border-radius:20px;
+ background:#2563eb;color:white;font-size:34px;
+ display:grid;place-items:center;font-weight:bold;
+ margin:auto;
+}
+.center{text-align:center}
+.profile-cover{
+ height:125px;background:linear-gradient(120deg,#2563eb,#60a5fa);
+ border-radius:14px;
+}
+.profile-head{margin-top:-35px;padding-left:15px}
+.profile-head .avatar{
+ width:82px;height:82px;border:4px solid white;font-size:25px;
+}
+.friend-item{display:flex;align-items:center;gap:10px;padding:10px 0}
+.friend-item .info{flex:1;min-width:0}
 </style>
 </head>
 
 <body>
 
-<div class="container">
-
- <div class="logo">
-  <div class="logo-icon">C</div>
-  <h1>Circlo</h1>
-  <p>Connect. Share. Belong.</p>
+<!-- LOGIN / REGISTER -->
+<section id="auth">
+ <div class="center">
+  <div class="logo">C</div>
+  <h1 style="color:#2563eb">Circlo</h1>
+  <p class="muted">Connect. Share. Belong.</p>
  </div>
 
- <section id="auth">
+ <div class="card">
+  <h2 id="authTitle">Create your account</h2>
+  <input id="regName" placeholder="Full name">
+  <input id="regEmail" type="email" placeholder="Email address">
+  <input id="regPassword" type="password" placeholder="Password (6+ characters)">
+  <button class="btn" id="authBtn" style="width:100%">Create Account</button>
+  <button class="btn secondary" id="forgotBtn" style="width:100%">Forgot Password?</button>
+  <button class="btn secondary" id="switchAuth" style="width:100%">Already have an account? Login</button>
+  <div id="authStatus" class="hidden" role="status"></div>
+ </div>
+</section>
 
-  <h2 id="heading">Create your account</h2>
+<!-- MAIN APP -->
+<div id="app" class="hidden">
 
-  <input
-   id="name"
-   type="text"
-   placeholder="Full Name"
-   autocomplete="name"
-   maxlength="50"
-  >
+<header>
+ <div class="brand">Circlo</div>
+ <button class="btn secondary small" id="openProfile">My Profile</button>
+</header>
 
-  <input
-   id="email"
-   type="email"
-   placeholder="Email Address"
-   autocomplete="email"
-  >
+<!-- FEED -->
+<main id="feedPage" class="page">
+ <h2>Home Feed</h2>
 
-  <input
-   id="password"
-   type="password"
-   placeholder="Password (6+ characters)"
-   autocomplete="current-password"
-  >
-
-  <button id="mainBtn" type="button">Create Account</button>
-
-  <button
-   class="forgot"
-   id="forgotBtn"
-   type="button"
-   style="display:none"
-  >
-   Forgot Password?
-  </button>
-
-  <button
-   class="secondary"
-   id="resendBtn"
-   type="button"
-   style="display:none"
-  >
-   Resend Verification Email
-  </button>
-
-  <button class="secondary" id="switchBtn" type="button">
-   Already have an account? Login
-  </button>
-
-  <div id="status" role="status" aria-live="polite"></div>
-
-  <div class="small-note">
-   Your account is protected by Firebase Authentication.
+ <section class="card">
+  <div class="row">
+   <div class="avatar" id="composerAvatar">C</div>
+   <strong id="composerName">Circlo User</strong>
   </div>
-
+  <textarea id="postText" placeholder="What's on your mind?"></textarea>
+  <label class="muted">Post visibility</label>
+  <select id="postAudience">
+   <option value="public">🌍 Public</option>
+   <option value="friends">👥 Friends</option>
+   <option value="friendsExcept">Friends except...</option>
+   <option value="specificFriends">Specific Friends</option>
+   <option value="onlyMe">🔒 Only Me</option>
+  </select>
+  <div id="audiencePeople" class="hidden">
+   <input id="audienceIds" placeholder="Friend User IDs, comma separated">
+   <p class="muted">Enter Circlo User IDs. Selection will be validated in the app.</p>
+  </div>
+  <input id="postPhoto" type="url" placeholder="Optional image URL">
+  <button class="btn" id="publishPost" style="width:100%">Publish Post</button>
  </section>
 
- <section id="home">
+ <div id="feedStatus" class="muted"></div>
+ <section id="posts"></section>
+</main>
 
-  <h2>Welcome to Circlo!</h2>
+<!-- FRIENDS -->
+<main id="friendsPage" class="page hidden">
+ <h2>Friends</h2>
+ <div class="card">
+  <h3>Find people</h3>
+  <input id="findUser" placeholder="Search by Circlo ID">
+  <button class="btn" id="searchUser">Search</button>
+  <div id="searchResults"></div>
+ </div>
+ <div class="card">
+  <h3>Friend Requests</h3>
+  <div id="requests"></div>
+ </div>
+ <div class="card">
+  <h3>My Friends</h3>
+  <div id="friendList"></div>
+ </div>
+</main>
 
-  <p id="userName"></p>
-  <p id="userEmail"></p>
+<!-- PROFILE -->
+<main id="profilePage" class="page hidden">
+ <h2>My Profile</h2>
+ <div class="card">
+  <div class="profile-cover"></div>
+  <div class="profile-head">
+   <div class="avatar" id="profileAvatar">C</div>
+  </div>
+  <h2 id="profileName">My Name</h2>
+  <p id="myCircloId" class="muted"></p>
+  <hr>
+  <h3>Edit profile</h3>
+  <input id="editName" placeholder="Your name">
+  <input id="editPhoto" placeholder="Profile photo URL">
+  <button class="btn" id="saveProfile">Save Profile</button>
+ </div>
+ <div class="card">
+  <h3>Privacy Settings</h3>
+  <label>
+   <input type="checkbox" id="profileLock" style="width:auto">
+   Enable Profile Lock
+  </label>
+  <p class="muted">When locked, people who are not your friends will only see your public name and profile photo.</p>
+  <button class="btn secondary" id="savePrivacy">Save Privacy</button>
+ </div>
+ <button class="btn danger" id="logoutBtn" style="width:100%">Logout</button>
+</main>
 
-  <p>Your email is verified. Your Circlo account is ready.</p>
-
-  <button id="logoutBtn" type="button">Logout</button>
-
- </section>
+<!-- NAVIGATION -->
+<nav class="tabs">
+ <button class="active" data-page="feedPage">🏠<br>Home</button>
+ <button data-page="friendsPage">👥<br>Friends</button>
+ <button data-page="profilePage">👤<br>Profile</button>
+</nav>
 
 </div>
 
+
 <script type="module">
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- sendEmailVerification,
- sendPasswordResetEmail,
- signOut,
- updateProfile,
- onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+ getAuth, createUserWithEmailAndPassword,
+ signInWithEmailAndPassword, sendEmailVerification,
+ sendPasswordResetEmail, signOut, onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
+import {
+ getFirestore, doc, setDoc, getDoc, updateDoc,
+ collection, addDoc, query, where, getDocs,
+ serverTimestamp, writeBatch, deleteDoc
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-/* FIREBASE CONFIG */
-
+// FIREBASE CONFIG
 const firebaseConfig = {
- apiKey: "AIzaSyBLmO9s1MXXHfSJuZ-xUYde7Zf28QIAc4s",
+ apiKey: "AIzaSyBLM9s1MXXHfSJuZ-xUYde7Zf28QIAc4s",
  authDomain: "circlo-2318e.firebaseapp.com",
  projectId: "circlo-2318e",
  storageBucket: "circlo-2318e.firebasestorage.app",
@@ -224,360 +243,812 @@ const firebaseConfig = {
  measurementId: "G-EVF02ZDX1Q"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const appFirebase = initializeApp(firebaseConfig);
+const auth = getAuth(appFirebase);
+const db = getFirestore(appFirebase);
+
+let currentUser = null;
+let currentProfile = null;
+let isRegister = true;
 
 const $ = id => document.getElementById(id);
 
-let isLogin = false;
-let verificationEmail = "";
-
-
-/* MESSAGE */
-
-function message(text){
- $("status").style.display = "block";
- $("status").textContent = text;
+function message(id, text) {
+ const el = $(id);
+ if (el) {
+  el.textContent = text;
+  el.classList.remove("hidden");
+ }
 }
 
-function clearMessage(){
- $("status").style.display = "none";
- $("status").textContent = "";
+function makeCircloId() {
+ return "CIR" + Math.random().toString(36)
+  .substring(2, 8).toUpperCase();
 }
 
-
-/* LOGIN / REGISTER MODE */
-
-function setMode(login){
-
- isLogin = login;
- clearMessage();
-
- $("heading").textContent = login
-  ? "Login to Circlo"
-  : "Create your account";
-
- $("mainBtn").textContent = login
-  ? "Login"
-  : "Create Account";
-
- $("switchBtn").textContent = login
-  ? "New here? Create an account"
-  : "Already have an account? Login";
-
- $("name").style.display = login ? "none" : "block";
-
- $("forgotBtn").style.display = login ? "block" : "none";
-
- $("resendBtn").style.display = "none";
+function safeText(value) {
+ return String(value || "").trim();
 }
 
-$("switchBtn").onclick = () => {
- setMode(!isLogin);
-};
-
-
-/* FORGOT PASSWORD */
-
-$("forgotBtn").onclick = async () => {
-
- const email = $("email").value.trim();
-
- if(!email){
-  message("Please enter your registered email address first.");
-  $("email").focus();
-  return;
- }
-
- try{
-
-  $("forgotBtn").disabled = true;
-  $("forgotBtn").textContent = "Sending...";
-
-  await sendPasswordResetEmail(auth,email);
-
-  message(
-   "Password reset email sent. Please check your Inbox and Spam folder."
-  );
-
- }catch(error){
-
-  if(error.code === "auth/invalid-email"){
-   message("Please enter a valid email address.");
-  }else if(error.code === "auth/too-many-requests"){
-   message("Too many attempts. Please try again later.");
-  }else{
-   message("Could not send reset email. Please check your email and try again.");
-  }
-
- }finally{
-
-  $("forgotBtn").disabled = false;
-  $("forgotBtn").textContent = "Forgot Password?";
-
- }
-
-};
-
-
-/* RESEND VERIFICATION EMAIL */
-
-$("resendBtn").onclick = async () => {
-
- const email = verificationEmail || $("email").value.trim();
- const password = $("password").value;
-
- if(!email){
-  message("Please enter your registered email address.");
-  return;
- }
-
- if(!password){
-  message("Please enter your registration password to resend the verification email.");
-  $("password").focus();
-  return;
- }
-
- try{
-
-  $("resendBtn").disabled = true;
-  $("resendBtn").textContent = "Sending...";
-
-  const result = await signInWithEmailAndPassword(
-   auth,
-   email,
-   password
-  );
-
-  await result.user.reload();
-
-  if(result.user.emailVerified){
-
-   await signOut(auth);
-   message("Your email is already verified. You can login now.");
-   $("resendBtn").style.display = "none";
-   return;
-
-  }
-
-  await sendEmailVerification(result.user);
-
-  await signOut(auth);
-
-  message("Verification email sent again. Please check your Inbox and Spam folder.");
-
- }catch(error){
-
-  if(error.code === "auth/too-many-requests"){
-   message("Too many attempts. Please try again later.");
-  }else{
-   message("Could not resend email. Check your email and password, then try again.");
-  }
-
- }finally{
-
-  $("resendBtn").disabled = false;
-  $("resendBtn").textContent = "Resend Verification Email";
-
- }
-
-};
-
-
-/* LOGIN AND REGISTRATION */
-
-$("mainBtn").onclick = async () => {
-
- const name = $("name").value.trim();
- const email = $("email").value.trim();
- const password = $("password").value;
-
- clearMessage();
-
- if(!email || !password){
-  message("Please enter your email and password.");
-  return;
- }
-
- if(password.length < 6){
-  message("Password must contain at least 6 characters.");
-  return;
- }
-
- if(!isLogin && !name){
-  message("Please enter your full name.");
-  return;
- }
-
- $("mainBtn").disabled = true;
- $("mainBtn").textContent = "Please wait...";
-
- try{
-
-  if(isLogin){
-
-   const result = await signInWithEmailAndPassword(
-    auth,
-    email,
-    password
-   );
-
-   await result.user.reload();
-
-   if(!result.user.emailVerified){
-
-    verificationEmail = email;
-
-    await signOut(auth);
-
-    message(
-     "Your email is not verified. Check your inbox for the verification link. You can also resend it below."
-    );
-
-    $("resendBtn").style.display = "block";
-
-   }else{
-
-    showHome(result.user);
-
-   }
-
-  }else{
-
-   const result = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-   );
-
-   await updateProfile(result.user,{
-    displayName: name
-   });
-
-   await sendEmailVerification(result.user);
-
-   verificationEmail = email;
-
-   await signOut(auth);
-
-   message(
-    "Account created successfully! A verification link has been sent to your email. Verify your email before login."
-   );
-
-   $("resendBtn").style.display = "block";
-
-  }
-
- }catch(error){
-
-  const errors = {
-
-   "auth/email-already-in-use":
-    "This email is already registered. Please login.",
-
-   "auth/invalid-email":
-    "Please enter a valid email address.",
-
-   "auth/weak-password":
-    "Please use a stronger password.",
-
-   "auth/invalid-credential":
-    "Incorrect email or password.",
-
-   "auth/user-not-found":
-    "No account found with this email.",
-
-   "auth/wrong-password":
-    "Incorrect email or password.",
-
-   "auth/too-many-requests":
-    "Too many attempts. Please try again later."
-
-  };
-
-  message(
-   errors[error.code] ||
-   "Something went wrong. Please try again."
-  );
-
- }finally{
-
-  $("mainBtn").disabled = false;
-
-  $("mainBtn").textContent = isLogin
-   ? "Login"
-   : "Create Account";
-
- }
-
-};
-
-
-/* SHOW HOME */
-
-function showHome(user){
-
- $("auth").style.display = "none";
- $("home").style.display = "block";
-
- $("userName").textContent =
-  "Name: " + (user.displayName || "Circlo User");
-
- $("userEmail").textContent =
-  "Email: " + user.email;
-
+function friendshipKey(a,b) {
+ return a < b ? a + "_" + b : b + "_" + a;
 }
 
+// AUTH SCREEN
+function updateAuthScreen() {
+ $("authTitle").textContent =
+  isRegister ? "Create your account" : "Welcome back";
 
-/* LOGOUT */
+ $("authBtn").textContent =
+  isRegister ? "Create Account" : "Login";
 
-$("logoutBtn").onclick = async () => {
+ $("regName").classList.toggle("hidden", !isRegister);
 
- try{
+ $("switchAuth").textContent = isRegister
+  ? "Already have an account? Login"
+  : "New to Circlo? Create an account";
+}
 
-  await signOut(auth);
-
-  $("home").style.display = "none";
-  $("auth").style.display = "block";
-
-  $("password").value = "";
-
-  setMode(true);
-
- }catch(error){
-
-  alert("Could not logout. Please try again.");
-
- }
-
-};
-
-
-/* AUTHENTICATION STATE */
-
-onAuthStateChanged(auth, async user => {
-
- if(!user) return;
-
- try{
-
-  await user.reload();
-
-  if(user.emailVerified){
-
-   showHome(user);
-
-  }
-
- }catch(error){
-
-  console.error("Authentication error:",error);
-
- }
-
+$("switchAuth").addEventListener("click", () => {
+ isRegister = !isRegister;
+ updateAuthScreen();
+ $("authStatus").classList.add("hidden");
 });
 
-</script>
+$("authBtn").addEventListener("click", async () => {
+ const name = safeText($("regName").value);
+ const email = safeText($("regEmail").value).toLowerCase();
+ const password = $("regPassword").value;
 
+ if (!email || !password || (isRegister && !name)) {
+  message("authStatus","Please fill in all required fields.");
+  return;
+ }
+
+ if (password.length < 6) {
+  message("authStatus","Password must be at least 6 characters.");
+  return;
+ }
+
+ $("authBtn").disabled = true;
+
+ try {
+  if (isRegister) {
+   const result = await createUserWithEmailAndPassword(
+    auth,email,password
+   );
+
+   const user = result.user;
+   const circloId = makeCircloId();
+
+   await setDoc(doc(db,"users",user.uid),{
+    name:name,
+    email:email,
+    circloId:circloId,
+    createdAt:serverTimestamp()
+   });
+
+   await setDoc(doc(db,"publicProfiles",user.uid),{
+    name:name,
+    photoURL:"",
+    circloId:circloId,
+    profileLocked:false,
+    createdAt:serverTimestamp()
+   });
+
+   await setDoc(doc(db,"privateProfiles",user.uid),{
+    email:email,
+    bio:"",
+    createdAt:serverTimestamp()
+   });
+
+   await sendEmailVerification(user);
+
+   message("authStatus",
+    "Account created! Check your email and click the verification link before logging in."
+   );
+
+   await signOut(auth);
+
+  } else {
+   const result = await signInWithEmailAndPassword(
+    auth,email,password
+   );
+
+   if (!result.user.emailVerified) {
+    await sendEmailVerification(result.user);
+    await signOut(auth);
+    message("authStatus",
+     "Please verify your email first. A verification link has been sent."
+    );
+   }
+  }
+
+ } catch(error) {
+  message("authStatus",error.message);
+ } finally {
+  $("authBtn").disabled = false;
+ }
+});
+
+$("forgotBtn").addEventListener("click", async () => {
+ const email = safeText($("regEmail").value).toLowerCase();
+
+ if (!email) {
+  message("authStatus","Enter your email address first.");
+  return;
+ }
+
+ try {
+  await sendPasswordResetEmail(auth,email);
+  message("authStatus","Password reset link sent. Check your inbox and spam folder.");
+ } catch(error) {
+  message("authStatus",error.message);
+ }
+});
+
+// AUTH STATE
+onAuthStateChanged(auth, async user => {
+ if (!user) {
+  currentUser = null;
+  currentProfile = null;
+  $("auth").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  return;
+ }
+
+ if (!user.emailVerified) {
+  await signOut(auth);
+  message("authStatus","Please verify your email before using Circlo.");
+  return;
+ }
+
+ currentUser = user;
+
+ try {
+  const profileSnap = await getDoc(
+   doc(db,"publicProfiles",user.uid)
+  );
+
+  currentProfile = profileSnap.exists()
+   ? profileSnap.data()
+   : null;
+
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  await loadAppData();
+
+ } catch(error) {
+  alert("Could not load your profile: " + error.message);
+ }
+});
+
+// PROFILE
+async function saveMyProfile() {
+ if (!currentUser) return;
+
+ const name = safeText($("editName").value);
+ const photoURL = safeText($("editPhoto").value);
+
+ if (!name) {
+  alert("Please enter your name.");
+  return;
+ }
+
+ try {
+  await updateDoc(
+   doc(db,"publicProfiles",currentUser.uid),
+   {name,photoURL}
+  );
+
+  await updateDoc(
+   doc(db,"users",currentUser.uid),
+   {name}
+  );
+
+  currentProfile = {
+   ...currentProfile,name,photoURL
+  };
+
+  await loadAppData();
+  alert("Profile updated!");
+
+ } catch(error) {
+  alert(error.message);
+ }
+}
+
+$("saveProfile").addEventListener("click",saveMyProfile);
+
+$("savePrivacy").addEventListener("click",async()=>{
+ if (!currentUser) return;
+
+ try {
+  const locked = $("profileLock").checked;
+
+  await updateDoc(
+   doc(db,"publicProfiles",currentUser.uid),
+   {profileLocked:locked}
+  );
+
+  currentProfile.profileLocked = locked;
+  alert("Privacy setting saved.");
+
+ } catch(error) {
+  alert(error.message);
+ }
+});
+
+// SEARCH PEOPLE BY CIRClO ID
+$("searchUser").addEventListener("click",searchPeople);
+
+async function searchPeople() {
+ const id = safeText($("findUser").value).toUpperCase();
+ const output = $("searchResults");
+ output.innerHTML = "";
+
+ if (!id) {
+  output.textContent = "Enter a Circlo ID.";
+  return;
+ }
+
+ try {
+  const q = query(
+   collection(db,"publicProfiles"),
+   where("circloId","==",id)
+  );
+
+  const results = await getDocs(q);
+
+  if (results.empty) {
+   output.textContent = "No user found.";
+   return;
+  }
+
+  results.forEach(snap=>{
+   if (snap.id === currentUser.uid) return;
+
+   const data = snap.data();
+   const item = document.createElement("div");
+   item.className = "friend-item";
+
+   const info = document.createElement("div");
+   info.className = "info";
+   info.textContent = data.name + " · " + data.circloId;
+
+   const button = document.createElement("button");
+   button.className = "btn small";
+   button.textContent = "Add Friend";
+   button.addEventListener("click",()=>{
+    sendFriendRequest(snap.id,button);
+   });
+
+   item.append(info,button);
+   output.append(item);
+  });
+
+ } catch(error) {
+  output.textContent = error.message;
+ }
+}
+
+// SEND FRIEND REQUEST
+async function sendFriendRequest(to,button) {
+ if (!currentUser || to === currentUser.uid) return;
+
+ button.disabled = true;
+
+ try {
+  const already = await getDocs(query(
+   collection(db,"friendships"),
+   where("userA","==",friendshipKey(currentUser.uid,to).split("_")[0]),
+   where("userB","==",friendshipKey(currentUser.uid,to).split("_")[1])
+  ));
+
+  if (!already.empty) {
+   button.textContent = "Already Friends";
+   return;
+  }
+
+  const pending = await getDocs(query(
+   collection(db,"friendRequests"),
+   where("from","==",currentUser.uid),
+   where("to","==",to),
+   where("status","==","pending")
+  ));
+
+  if (!pending.empty) {
+   button.textContent = "Request Sent";
+   return;
+  }
+
+  await addDoc(collection(db,"friendRequests"),{
+   from:currentUser.uid,
+   to:to,
+   status:"pending",
+   createdAt:serverTimestamp()
+  });
+
+  button.textContent = "Request Sent";
+
+ } catch(error) {
+  alert(error.message);
+  button.disabled = false;
+ }
+}
+
+// LOAD FRIEND REQUESTS
+async function loadRequests() {
+ const box = $("requests");
+ box.innerHTML = "";
+
+ const q = query(
+  collection(db,"friendRequests"),
+  where("to","==",currentUser.uid),
+  where("status","==","pending")
+ );
+
+ const snaps = await getDocs(q);
+
+ if (snaps.empty) {
+  box.textContent = "No new requests.";
+  return;
+ }
+
+ for (const item of snaps.docs) {
+  const data = item.data();
+  const profile = await getDoc(
+   doc(db,"publicProfiles",data.from)
+  );
+
+  const name = profile.exists()
+   ? profile.data().name : "Circlo User";
+
+  const row = document.createElement("div");
+  row.className = "friend-item";
+
+  const label = document.createElement("span");
+  label.className = "info";
+  label.textContent = name;
+
+  const accept = document.createElement("button");
+  accept.className = "btn small";
+  accept.textContent = "Accept";
+  accept.addEventListener("click",()=>{
+   acceptRequest(item.id,data.from,data.to);
+  });
+
+  const reject = document.createElement("button");
+  reject.className = "btn danger small";
+  reject.textContent = "Reject";
+  reject.addEventListener("click",()=>{
+   rejectRequest(item.id);
+  });
+
+  row.append(label,accept,reject);
+  box.append(row);
+ }
+}
+
+// ACCEPT REQUEST
+async function acceptRequest(requestId,from,to) {
+ try {
+  const batch = writeBatch(db);
+  const requestRef = doc(db,"friendRequests",requestId);
+  const key = friendshipKey(from,to);
+  const friendRef = doc(db,"friendships",key);
+
+  batch.update(requestRef,{
+   status:"accepted",
+   updatedAt:serverTimestamp()
+  });
+
+  batch.set(friendRef,{
+   userA:from < to ? from : to,
+   userB:from < to ? to : from,
+   requestId:requestId,
+   createdAt:serverTimestamp()
+  });
+
+  await batch.commit();
+
+  await loadAppData();
+  alert("You are now friends!");
+
+ } catch(error) {
+  alert("Could not accept request: " + error.message);
+ }
+}
+
+// REJECT REQUEST
+async function rejectRequest(requestId) {
+ try {
+  await updateDoc(
+   doc(db,"friendRequests",requestId),
+   {status:"rejected",updatedAt:serverTimestamp()}
+  );
+
+  await loadRequests();
+
+ } catch(error) {
+  alert(error.message);
+ }
+}
+
+// LOAD FRIEND LIST
+async function loadFriends() {
+ const box = $("friendList");
+ box.innerHTML = "";
+
+ for (const field of ["userA","userB"]) {
+  const q = query(
+   collection(db,"friendships"),
+   where(field,"==",currentUser.uid)
+  );
+
+  const snaps = await getDocs(q);
+
+  for (const item of snaps.docs) {
+   const data = item.data();
+   const friendId = data.userA === currentUser.uid
+    ? data.userB : data.userA;
+
+   const profile = await getDoc(
+    doc(db,"publicProfiles",friendId)
+   );
+
+   const name = profile.exists()
+    ? profile.data().name : "Circlo User";
+
+   const row = document.createElement("div");
+   row.className = "friend-item";
+
+   const label = document.createElement("span");
+   label.className = "info";
+   label.textContent = name;
+
+   const remove = document.createElement("button");
+   remove.className = "btn danger small";
+   remove.textContent = "Remove";
+   remove.addEventListener("click",async()=>{
+    if (!confirm("Remove this friend?")) return;
+    try {
+     await deleteDoc(doc(db,"friendships",item.id));
+     await loadAppData();
+    } catch(error) {
+     alert(error.message);
+    }
+   });
+
+   row.append(label,remove);
+   box.append(row);
+  }
+ }
+
+ if (!box.children.length) {
+  box.textContent = "You have no friends yet.";
+ }
+}
+
+// LOGOUT
+$("logoutBtn").addEventListener("click",async()=>{
+ await signOut(auth);
+});
+
+// ---------- NAVIGATION ----------
+function showPage(pageId) {
+ ["feedPage","friendsPage","profilePage"].forEach(id=>{
+  $(id).classList.toggle("hidden",id!==pageId);
+ });
+
+ document.querySelectorAll(".tabs button").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.page===pageId);
+ });
+}
+
+document.querySelectorAll(".tabs button").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  showPage(btn.dataset.page);
+ });
+});
+
+$("openProfile").addEventListener("click",()=>{
+ showPage("profilePage");
+});
+
+// ---------- LOAD APP ----------
+async function loadAppData() {
+ if (!currentUser) return;
+
+ const name = currentProfile?.name || "Circlo User";
+ const photo = currentProfile?.photoURL || "";
+
+ $("composerName").textContent = name;
+ $("profileName").textContent = name;
+ $("editName").value = name;
+ $("editPhoto").value = photo;
+ $("myCircloId").textContent =
+  "Circlo ID: " + (currentProfile?.circloId || "");
+
+ $("profileLock").checked =
+  currentProfile?.profileLocked === true;
+
+ $("composerAvatar").textContent = name.charAt(0).toUpperCase();
+ $("profileAvatar").textContent = name.charAt(0).toUpperCase();
+
+ if (photo) {
+  $("composerAvatar").innerHTML = "";
+  $("profileAvatar").innerHTML = "";
+
+  const img1 = document.createElement("img");
+  img1.src = photo;
+  img1.className = "avatar";
+  img1.alt = "Profile photo";
+
+  const img2 = img1.cloneNode();
+  $("composerAvatar").replaceWith(img1);
+  img1.id = "composerAvatar";
+  $("profileAvatar").replaceWith(img2);
+  img2.id = "profileAvatar";
+ }
+
+ await loadRequests();
+ await loadFriends();
+ await loadFeed();
+}
+
+// ---------- POST AUDIENCE ----------
+$("postAudience").addEventListener("change",()=>{
+ const audience = $("postAudience").value;
+
+ $("audiencePeople").classList.toggle(
+  "hidden",
+  !["friendsExcept","specificFriends"].includes(audience)
+ );
+});
+
+// ---------- CREATE POST ----------
+$("publishPost").addEventListener("click",async()=>{
+ if (!currentUser) return;
+
+ const text = safeText($("postText").value);
+ const imageURL = safeText($("postPhoto").value);
+ const audience = $("postAudience").value;
+
+ if (!text && !imageURL) {
+  alert("Write something or add an image URL.");
+  return;
+ }
+
+ let ids = safeText($("audienceIds").value)
+  .split(",")
+  .map(x=>x.trim())
+  .filter(Boolean);
+
+ if (["friendsExcept","specificFriends"].includes(audience)
+     && ids.length === 0) {
+  alert("Enter at least one Circlo User ID.");
+  return;
+ }
+
+ try {
+  $("publishPost").disabled = true;
+
+  await addDoc(collection(db,"posts"),{
+   ownerId:currentUser.uid,
+   authorName:currentProfile?.name || "Circlo User",
+   text:text,
+   imageURL:imageURL,
+   audience:audience,
+   excludedUserIds:audience==="friendsExcept" ? ids : [],
+   allowedUserIds:audience==="specificFriends" ? ids : [],
+   createdAt:serverTimestamp()
+  });
+
+  $("postText").value = "";
+  $("postPhoto").value = "";
+  $("audienceIds").value = "";
+
+  await loadFeed();
+  alert("Post published!");
+
+ } catch(error) {
+  alert("Post failed: " + error.message);
+ } finally {
+  $("publishPost").disabled = false;
+ }
+});
+
+// ---------- DISPLAY POSTS ----------
+async function loadFeed() {
+ const box = $("posts");
+ box.innerHTML = "Loading posts...";
+
+ try {
+  const collected = new Map();
+
+  // Public posts
+  const publicPosts = await getDocs(query(
+   collection(db,"posts"),
+   where("audience","==","public")
+  ));
+
+  publicPosts.forEach(s=>{
+   collected.set(s.id,{id:s.id,...s.data()});
+  });
+
+  // My own posts
+  const myPosts = await getDocs(query(
+   collection(db,"posts"),
+   where("ownerId","==",currentUser.uid)
+  ));
+
+  myPosts.forEach(s=>{
+   collected.set(s.id,{id:s.id,...s.data()});
+  });
+
+  // Posts from accepted friends
+  for (const field of ["userA","userB"]) {
+   const friends = await getDocs(query(
+    collection(db,"friendships"),
+    where(field,"==",currentUser.uid)
+   ));
+
+   for (const f of friends.docs) {
+    const d = f.data();
+    const friendId =
+     d.userA===currentUser.uid ? d.userB : d.userA;
+
+    const friendPosts = await getDocs(query(
+     collection(db,"posts"),
+     where("ownerId","==",friendId),
+     where("audience","==","friends")
+    ));
+
+    friendPosts.forEach(s=>{
+     collected.set(s.id,{id:s.id,...s.data()});
+    });
+   }
+  }
+
+  const posts = [...collected.values()].sort((a,b)=>{
+   const ta = a.createdAt?.seconds || 0;
+   const tb = b.createdAt?.seconds || 0;
+   return tb-ta;
+  });
+
+  box.innerHTML = "";
+
+  if (!posts.length) {
+   box.textContent = "No posts yet. Create your first post!";
+   return;
+  }
+
+  for (const post of posts) {
+   const card = document.createElement("article");
+   card.className = "card";
+
+   const heading = document.createElement("strong");
+   heading.textContent = post.authorName || "Circlo User";
+
+   const privacy = document.createElement("div");
+   privacy.className = "muted";
+   privacy.textContent = {
+    public:"🌍 Public",
+    friends:"👥 Friends",
+    friendsExcept:"Friends except...",
+    specificFriends:"Specific Friends",
+    onlyMe:"🔒 Only Me"
+   }[post.audience] || "Post";
+
+   const content = document.createElement("p");
+   content.className = "post-text";
+   content.textContent = post.text || "";
+
+   card.append(heading,privacy,content);
+
+   if (post.imageURL) {
+    const image = document.createElement("img");
+    image.className = "post-image";
+    image.src = post.imageURL;
+    image.alt = "Post image";
+    card.append(image);
+   }
+
+   const actions = document.createElement("div");
+   actions.className = "post-actions";
+
+   const like = document.createElement("button");
+   like.className = "btn secondary";
+   like.textContent = "👍 Like";
+   like.addEventListener("click",()=>toggleLike(post.id));
+
+   const comment = document.createElement("button");
+   comment.className = "btn secondary";
+   comment.textContent = "💬 Comment";
+   comment.addEventListener("click",()=>addComment(post.id));
+
+   actions.append(like,comment);
+   card.append(actions);
+
+   const commentList = document.createElement("div");
+   commentList.className = "muted";
+   commentList.textContent = "Comments";
+
+   const comments = await getDocs(query(
+    collection(db,"posts",post.id,"comments")
+   ));
+
+   comments.forEach(c=>{
+    const line = document.createElement("p");
+    line.textContent =
+     (c.data().authorName || "User") + ": " +
+     (c.data().text || "");
+    commentList.append(line);
+   });
+
+   card.append(commentList);
+   box.append(card);
+  }
+
+  $("feedStatus").textContent = posts.length + " posts";
+
+ } catch(error) {
+  box.textContent = "Feed error: " + error.message;
+ }
+}
+
+// ---------- LIKE ----------
+async function toggleLike(postId) {
+ try {
+  const likeRef = doc(
+   db,"posts",postId,"likes",currentUser.uid
+  );
+
+  const existing = await getDoc(likeRef);
+
+  if (existing.exists()) {
+   await deleteDoc(likeRef);
+  } else {
+   await setDoc(likeRef,{
+    userId:currentUser.uid,
+    createdAt:serverTimestamp()
+   });
+  }
+
+  alert(existing.exists() ? "Like removed." : "You liked this post.");
+
+ } catch(error) {
+  alert("Like error: " + error.message);
+ }
+}
+
+// ---------- COMMENT ----------
+async function addComment(postId) {
+ const text = safeText(prompt("Write your comment:"));
+ if (!text) return;
+
+ try {
+  await addDoc(
+   collection(db,"posts",postId,"comments"),
+   {
+    authorId:currentUser.uid,
+    authorName:currentProfile?.name || "Circlo User",
+    text:text,
+    createdAt:serverTimestamp()
+   }
+  );
+
+  await loadFeed();
+
+ } catch(error) {
+  alert("Comment error: " + error.message);
+ }
+}
+
+</script>
 </body>
 </html>
+
+
