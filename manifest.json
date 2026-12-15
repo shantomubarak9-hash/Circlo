@@ -8,8 +8,8 @@
   "scope": "/Circlo/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f0f4ff",
-  "theme_color": "#2563eb",
+  "background_color": "#080B35",
+  "theme_color": "#075BFF",
   "icons": [
     {
       "src": "icon-192.png",
