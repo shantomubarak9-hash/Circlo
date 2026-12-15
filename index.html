@@ -673,8 +673,11 @@ async function togglePin(m){
   }
  }catch(x){err(x)}
 }
- pinLabel(m){return m.image?"📷 Photo":m.audio?"🎤 Voice message":(m.text||"Message")}
-  function delMe(m){
+ function pinLabel(m){
+ return m.image?"📷 Photo":m.audio?"🎤 Voice message":(m.text||"Message");
+}
+
+function delMe(m){
  if(!confirm("Delete this message from this phone?"))return;
  const d=dl();
  d[m.id]=1;
@@ -683,9 +686,14 @@ async function togglePin(m){
  drawChat();
  toast("Deleted for you");
 }
- drawChat();toast("Deleted for you");
-   }
+
 function delAll(m){
+ if(!confirm("Delete this message for everyone?"))return;
+ if(vAKey===m.id){vA.pause();vAKey=null}
+ updateDoc(doc(db,"messages",m.id),{del:true,text:"",audio:null,image:null})
+ .then(()=>toast("Deleted for everyone"))
+ .catch(x=>err(x));
+}
  if(!confirm("Delete this message for everyone?"))return;
  if(vAKey===m.id){vA.pause();vAKey=null}
  updateDoc(doc(db,"messages",m.id),{del:true,text:"",audio:null,image:null})
