@@ -676,8 +676,13 @@ async function togglePin(m){
  pinLabel(m){return m.image?"📷 Photo":m.audio?"🎤 Voice message":(m.text||"Message")}
   function delMe(m){
  if(!confirm("Delete this message from this phone?"))return;
- const d=dl();d[m.id]=1;SV("kd_"+me.uid,d);
+ const d=dl();
+ d[m.id]=1;
+ SV("kd_"+me.uid,d);
  if(vAKey===m.id){vA.pause();vAKey=null}
+ drawChat();
+ toast("Deleted for you");
+}
  drawChat();toast("Deleted for you");
    }
 function delAll(m){
