@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Circlo - Connect Together</title>
-
+<link rel="manifest" href="/Circlo/manifest.json">
+<meta name="theme-color" content="#075BFF">
 <style>
 *{box-sizing:border-box}
 body{
@@ -1195,5 +1196,15 @@ async function loadComments(postId,container) {
 updateAuthScreen();
 
 </script>
+ 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/Circlo/sw.js")
+      .catch(error => console.error("Service Worker:", error));
+  });
+}
+</script>
+
 </body>
 </html>
